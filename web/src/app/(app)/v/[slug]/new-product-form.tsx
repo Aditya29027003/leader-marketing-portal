@@ -13,25 +13,22 @@ export default function NewProductForm({ verticalId }: { verticalId: string }) {
 
   if (!open)
     return (
-      <button className="mt-2 w-full rounded-lg px-2 py-1.5 text-left text-sm text-brand-600 hover:bg-brand-50" onClick={() => setOpen(true)}>
-        + New product
+      <button className="ml-auto shrink-0 pb-2.5 text-accent hover:underline" onClick={() => setOpen(true)}>
+        Add product
       </button>
     );
 
   return (
-    <form action={action} className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+    <form action={action} className="ml-auto flex shrink-0 items-center gap-2 pb-2">
       <input type="hidden" name="vertical_id" value={verticalId} />
-      <input name="name" className="input" placeholder="Product name" required autoFocus />
-      <input name="description" className="input" placeholder="Short description (optional)" />
-      {state.error && <p className="text-xs text-red-600">{state.error}</p>}
-      <div className="flex gap-2">
-        <button className="btn-primary flex-1" disabled={pending}>
-          {pending ? "Saving…" : "Add"}
-        </button>
-        <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>
-          Cancel
-        </button>
-      </div>
+      <input name="name" className="input h-8 w-52" placeholder="Product name" required autoFocus aria-label="Product name" />
+      <button className="btn-primary btn-sm" disabled={pending}>
+        {pending ? "Adding…" : "Add"}
+      </button>
+      <button type="button" className="btn-secondary btn-sm" onClick={() => setOpen(false)}>
+        Cancel
+      </button>
+      {state.error && <p className="text-[12px] text-red-700">{state.error}</p>}
     </form>
   );
 }

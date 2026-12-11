@@ -3,16 +3,17 @@ import LoginForm from "./login-form";
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-900 to-brand-700 p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand-600">Leader Healthcare Group</p>
-          <h1 className="mt-1 text-2xl font-semibold">Marketing Portal</h1>
-          <p className="mt-1 text-sm text-slate-500">Sign in with your company email.</p>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12">
+      <div className="w-full max-w-[380px]">
+        <p className="mb-8 text-center font-semibold tracking-tight">Leader Marketing</p>
+        <div className="panel p-7">
+          <Suspense>
+            <LoginForm />
+          </Suspense>
         </div>
-        <Suspense>
-          <LoginForm />
-        </Suspense>
+        <p className="mt-6 text-center text-[12px] text-muted">
+          For leaderedutech.com, leaderlifesciences.com and leaderhealthcaregroup.com accounts.
+        </p>
       </div>
     </main>
   );

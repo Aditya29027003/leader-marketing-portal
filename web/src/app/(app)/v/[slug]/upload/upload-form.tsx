@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { uploadVersion } from "@/lib/upload";
 import { ASSET_TYPES, MAX_UPLOAD_BYTES, type AssetType, type Product, type Vertical } from "@/lib/types";
 import { formatBytes, typeLabel } from "@/lib/format";
+import FileMark from "@/components/file-mark";
 
 function guessType(file: File): AssetType {
   const n = file.name.toLowerCase();
@@ -53,7 +54,7 @@ export default function UploadForm({
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return setError("Choose a file.");
+    if (!file) return setError("Choose a file to upload.");
     setError(null);
     setBusy(true);
     const supabase = createClient();
@@ -100,93 +101,102 @@ export default function UploadForm({
   }
 
   return (
-    <form onSubmit={submit} className="card space-y-5 p-6">
-      <label
-        className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition ${
-          file ? "border-brand-600 bg-brand-50" : "border-slate-300 hover:border-brand-600"
-        }`}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          pick(e.dataTransfer.files?.[0] ?? null);
-        }}
-      >
-        <input type="file" className="hidden" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
-        {file ? (
-          <>
-            <p className="font-medium">{file.name}</p>
-            <p className="text-sm text-slate-500">{formatBytes(file.size)} · click to change</p>
-            {file.size > MAX_UPLOAD_BYTES && (
-              <p className="mt-2 text-sm text-red-600">Over the {formatBytes(MAX_UPLOAD_BYTES)} prototype limit</p>
-            )}
-          </>
-        ) : (
-          <>
-            <p className="font-medium">Drop a file here or click to browse</p>
-            <p className="text-sm text-slate-500">PDF, images, video, decks: up to {formatBytes(MAX_UPLOAD_BYTES)}</p>
-          </>
-        )}
-      </label>
-
-      <div>
-        <label className="label">Title</label>
-        <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="label">Type</label>
-          <select className="input" value={type} onChange={(e) => setType(e.target.value as AssetType)}>
-            {ASSET_TYPES.map((t) => (
-              <option key={t} value={t}>{typeLabel(t)}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label className="label">Product</label>
-          <select className="input" value={productId} onChange={(e) => setProductId(e.target.value)}>
-            <option value="">General ({vertical.name})</option>
-            {products.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <label className="label">Description</label>
-        <textarea className="input min-h-20" value={description} onChange={(e) => setDescription(e.target.value)} />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="label">Tags <span className="font-normal text-slate-400">(comma separated)</span></label>
-          <input className="input" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="humanoid, robotics, 2026" />
-        </div>
-        <div>
-          <label className="label">Expires <span className="font-normal text-slate-400">(optional)</span></label>
-          <input type="date" className="input" value={expires} onChange={(e) => setExpires(e.target.value)} />
-        </div>
-      </div>
-
-      {canApprove ? (
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={approve} onChange={(e) => setApprove(e.target.checked)} />
-          Approve now (visible to everyone in the company)
+    <form onSubmit={submit} className="panel divide-y divide-line">
+      <div className="p-6">
+        <label
+          className={`flex cursor-pointer items-center gap-4 rounded-[6px] border border-dashed px-5 py-6 ${
+            file ? "border-accent bg-accent-soft" : "border-faint hover:border-accent"
+          }`}
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            pick(e.dataTransfer.files?.[0] ?? null);
+          }}
+        >
+          <input type="file" className="sr-only" onChange={(e) => pick(e.target.files?.[0] ?? null)} />
+          {file ? (
+            <>
+              <FileMark fileName={file.name} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{file.name}</p>
+                <p className="text-[12px] text-muted">
+                  {formatBytes(file.size)}. Click to choose a different file.
+                </p>
+                {file.size > MAX_UPLOAD_BYTES && (
+                  <p className="mt-1 text-[12px] text-red-700">
+                    Too large: the limit is {formatBytes(MAX_UPLOAD_BYTES)} per file.
+                  </p>
+                )}
+              </div>
+            </>
+          ) : (
+            <div>
+              <p className="font-medium">Drop a file here, or click to choose one</p>
+              <p className="text-[12px] text-muted">PDF, image, video, presentation or document, up to {formatBytes(MAX_UPLOAD_BYTES)}</p>
+            </div>
+          )}
         </label>
-      ) : (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          This will be saved as a draft. The {vertical.name} owner approves it before everyone can see it.
-        </p>
-      )}
+      </div>
 
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+      <div className="space-y-5 p-6">
+        <div>
+          <label className="label" htmlFor="title">Title</label>
+          <input id="title" className="input" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        </div>
 
-      <div className="flex items-center justify-end gap-3">
-        {busy && <span className="text-sm text-slate-500">{step}</span>}
-        <button className="btn-primary" disabled={busy || !file || file.size > MAX_UPLOAD_BYTES}>
-          {busy ? "Uploading…" : "Upload"}
-        </button>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="product">Product</label>
+            <select id="product" className="input" value={productId} onChange={(e) => setProductId(e.target.value)}>
+              <option value="">General (not tied to a product)</option>
+              {products.map((p) => (
+                <option key={p.id} value={p.id}>{p.name}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="type">Type</label>
+            <select id="type" className="input" value={type} onChange={(e) => setType(e.target.value as AssetType)}>
+              {ASSET_TYPES.map((t) => (
+                <option key={t} value={t}>{typeLabel(t)}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label className="label" htmlFor="desc">Description <span className="font-normal text-muted">(optional)</span></label>
+          <textarea id="desc" className="input min-h-20" value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="tags">Tags <span className="font-normal text-muted">(separate with commas)</span></label>
+            <input id="tags" className="input" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="humanoid, robotics" />
+          </div>
+          <div>
+            <label className="label" htmlFor="expires">Expiry date <span className="font-normal text-muted">(optional)</span></label>
+            <input id="expires" type="date" className="input" value={expires} onChange={(e) => setExpires(e.target.value)} />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 p-6">
+        {canApprove ? (
+          <label className="flex items-center gap-2">
+            <input type="checkbox" className="accent-[#0E6B67]" checked={approve} onChange={(e) => setApprove(e.target.checked)} />
+            Publish now, so everyone in the company can see it
+          </label>
+        ) : (
+          <p className="text-muted">Saved as a draft until the {vertical.name} owner approves it.</p>
+        )}
+        <div className="flex items-center gap-3">
+          {busy && <span className="text-muted">{step}</span>}
+          <button className="btn-primary" disabled={busy || !file || file.size > MAX_UPLOAD_BYTES}>
+            {busy ? "Uploading…" : "Upload file"}
+          </button>
+        </div>
+        {error && <p className="w-full rounded-[6px] border border-red-200 bg-red-50 px-3 py-2 text-red-800">{error}</p>}
       </div>
     </form>
   );

@@ -16,25 +16,34 @@ export default function AssetActions({
   canManage: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
-      {canManage && status !== "approved" && (
-        <ActionButton className="btn-primary" action={() => setAssetStatus(assetId, "approved")}>
-          Approve
+    <div className="space-y-2">
+      {!canManage && status === "draft" && (
+        <p className="text-[12px] text-muted">Waiting for the vertical owner to approve. Only you and other editors can see it.</p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {canManage && status !== "approved" && (
+          <ActionButton className="btn-primary btn-sm" action={() => setAssetStatus(assetId, "approved")}>
+            Approve
+          </ActionButton>
+        )}
+        {canManage && status === "approved" && (
+          <ActionButton className="btn-secondary btn-sm" action={() => setAssetStatus(assetId, "draft")}>
+            Unpublish
+          </ActionButton>
+        )}
+        {canManage && status !== "archived" && (
+          <ActionButton className="btn-secondary btn-sm" action={() => setAssetStatus(assetId, "archived")}>
+            Archive
+          </ActionButton>
+        )}
+        <ActionButton
+          className="btn-danger btn-sm"
+          confirm="Move this file to the trash? The vertical owner can restore it."
+          action={() => trashAsset(assetId, verticalSlug)}
+        >
+          Move to trash
         </ActionButton>
-      )}
-      {canManage && status === "approved" && (
-        <ActionButton action={() => setAssetStatus(assetId, "draft")}>Back to draft</ActionButton>
-      )}
-      {canManage && status !== "archived" && (
-        <ActionButton action={() => setAssetStatus(assetId, "archived")}>Archive</ActionButton>
-      )}
-      <ActionButton
-        className="btn-danger"
-        confirm="Move this asset to the trash? The vertical owner can restore it."
-        action={() => trashAsset(assetId, verticalSlug)}
-      >
-        Move to trash
-      </ActionButton>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { getSession } from "@/lib/session";
 import { ASSET_LIST_SELECT, type AssetListItem } from "@/lib/types";
-import AssetCard from "@/components/asset-card";
+import AssetTable from "@/components/asset-table";
 
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
@@ -19,30 +19,27 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         .textSearch("search", term, { type: "websearch", config: "english" })
         .limit(50)
         .returns<AssetListItem[]>(),
-      s.supabase
-        .from("assets")
-        .select(ASSET_LIST_SELECT)
-        .is("deleted_at", null)
-        .ilike("title", like)
-        .limit(50)
-        .returns<AssetListItem[]>(),
+      s.supabase.from("assets").select(ASSET_LIST_SELECT).is("deleted_at", null).ilike("title", like).limit(50).returns<AssetListItem[]>(),
     ]);
     const seen = new Set<string>();
     results = [...(fts.data ?? []), ...(sub.data ?? [])].filter((a) => !seen.has(a.id) && !!seen.add(a.id));
   }
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-semibold">
-        {term ? <>Results for “{term}”</> : "Search"}
-        {term && <span className="ml-2 text-sm font-normal text-slate-500">{results.length} found</span>}
-      </h1>
-      {term && results.length === 0 && <p className="card p-6 text-sm text-slate-500">No assets match. Try a product name, type or tag.</p>}
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-        {results.map((a) => (
-          <AssetCard key={a.id} asset={a} showVertical />
-        ))}
+    <div>
+      <div className="mb-5">
+        <h1 className="text-[22px] font-semibold tracking-tight">{term ? `Results for “${term}”` : "Search"}</h1>
+        {term && (
+          <p className="mt-1 text-muted">
+            {results.length} {results.length === 1 ? "file" : "files"}
+          </p>
+        )}
       </div>
+      {term ? (
+        <AssetTable assets={results} showVertical empty="Nothing matches. Try a product name, a file type, or a tag." />
+      ) : (
+        <p className="text-muted">Type in the search bar above to find files.</p>
+      )}
     </div>
   );
 }

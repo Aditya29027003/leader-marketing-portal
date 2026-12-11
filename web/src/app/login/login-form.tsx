@@ -56,7 +56,7 @@ export default function LoginForm() {
         router.replace("/");
         router.refresh();
       } else {
-        setInfo("Check your inbox to confirm your email, then sign in.");
+        setInfo("Account created. Confirm your email from the link we sent, then sign in.");
         setMode("signin");
       }
     }
@@ -64,6 +64,10 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      <div className="mb-6">
+        <h1 className="text-[18px] font-semibold">{mode === "signin" ? "Sign in" : "Create your account"}</h1>
+        <p className="mt-1 text-muted">Use your Leader work email.</p>
+      </div>
       {mode === "signup" && (
         <div>
           <label className="label" htmlFor="name">Full name</label>
@@ -96,16 +100,16 @@ export default function LoginForm() {
           autoComplete={mode === "signin" ? "current-password" : "new-password"}
         />
       </div>
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      {info && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">{info}</p>}
+      {error && <p className="rounded-[6px] border border-red-200 bg-red-50 px-3 py-2 text-red-800">{error}</p>}
+      {info && <p className="rounded-[6px] border border-[#BFDCD9] bg-accent-soft px-3 py-2 text-accent">{info}</p>}
       <button className="btn-primary w-full" disabled={busy}>
-        {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
+        {busy ? (mode === "signin" ? "Signing in…" : "Creating account…") : mode === "signin" ? "Sign in" : "Create account"}
       </button>
-      <p className="text-center text-sm text-slate-500">
+      <p className="text-center text-muted">
         {mode === "signin" ? "First time here?" : "Already have an account?"}{" "}
         <button
           type="button"
-          className="font-medium text-brand-600 hover:underline"
+          className="font-medium text-accent hover:underline"
           onClick={() => {
             setMode(mode === "signin" ? "signup" : "signin");
             setError(null);

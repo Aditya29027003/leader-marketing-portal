@@ -19,10 +19,10 @@ export default async function UploadPage({
 
   if (!s.canEdit(vertical.id)) {
     return (
-      <div className="card mx-auto max-w-lg p-6">
-        <h1 className="text-lg font-semibold">You can&apos;t upload to {vertical.name}</h1>
-        <p className="mt-2 text-sm text-slate-500">Ask the {vertical.name} marketing owner to add you as a contributor.</p>
-        <Link href={`/v/${slug}`} className="btn-secondary mt-4">Back</Link>
+      <div className="panel max-w-lg p-6">
+        <h1 className="text-[17px] font-semibold">You can&apos;t upload to {vertical.name}</h1>
+        <p className="mt-2 text-muted">Ask the {vertical.name} marketing owner to add you as a contributor.</p>
+        <Link href={`/v/${slug}`} className="btn-secondary mt-4">Back to {vertical.name}</Link>
       </div>
     );
   }
@@ -35,9 +35,11 @@ export default async function UploadPage({
     .returns<Product[]>();
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href={`/v/${slug}`} className="text-sm text-slate-500 hover:text-brand-700">← {vertical.name}</Link>
-      <h1 className="mb-6 mt-1 text-2xl font-semibold">Upload asset</h1>
+    <div className="max-w-2xl">
+      <nav aria-label="Breadcrumb" className="mb-3 text-muted">
+        <Link href={`/v/${slug}`} className="hover:text-ink">{vertical.name}</Link>
+      </nav>
+      <h1 className="mb-6 text-[22px] font-semibold tracking-tight">Upload file</h1>
       <UploadForm
         vertical={{ id: vertical.id, slug: vertical.slug, name: vertical.name }}
         products={products ?? []}

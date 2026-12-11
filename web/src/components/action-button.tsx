@@ -34,7 +34,7 @@ export default function ActionButton({
       >
         {pending ? "Working…" : children}
       </button>
-      {error && <span className="mt-1 text-xs text-red-600">{error}</span>}
+      {error && <span className="mt-1 text-[12px] text-red-700">{error}</span>}
     </span>
   );
 }

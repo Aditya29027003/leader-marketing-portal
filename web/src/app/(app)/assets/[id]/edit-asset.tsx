@@ -15,13 +15,13 @@ export default function EditAsset({ asset, products }: { asset: Asset; products:
 
   if (!open)
     return (
-      <button className="btn-secondary w-full" onClick={() => setOpen(true)}>
+      <button className="btn-secondary btn-sm w-full" onClick={() => setOpen(true)}>
         Edit details
       </button>
     );
 
   return (
-    <form action={action} className="space-y-3 border-t border-slate-100 pt-3">
+    <form action={action} className="space-y-3 border-t border-line pt-3">
       <input type="hidden" name="id" value={asset.id} />
       <div>
         <label className="label">Title</label>
@@ -56,10 +56,10 @@ export default function EditAsset({ asset, products }: { asset: Asset; products:
         <label className="label">Expires</label>
         <input name="expires_at" type="date" className="input" defaultValue={asset.expires_at?.slice(0, 10) ?? ""} />
       </div>
-      {state.error && <p className="text-xs text-red-600">{state.error}</p>}
+      {state.error && <p className="text-[12px] text-red-700">{state.error}</p>}
       <div className="flex gap-2">
-        <button className="btn-primary flex-1" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-        <button type="button" className="btn-secondary" onClick={() => setOpen(false)}>Cancel</button>
+        <button className="btn-primary btn-sm flex-1" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
+        <button type="button" className="btn-secondary btn-sm" onClick={() => setOpen(false)}>Cancel</button>
       </div>
     </form>
   );

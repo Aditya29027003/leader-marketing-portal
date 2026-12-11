@@ -32,18 +32,20 @@ export default function NewVersion({ assetId, verticalId }: { assetId: string; v
   }
 
   return (
-    <form onSubmit={submit} className="mt-4 space-y-2 border-t border-slate-100 pt-4">
-      <p className="text-sm font-medium">Upload a new version</p>
-      <input type="file" className="block w-full text-sm" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+    <form onSubmit={submit} className="mt-3 flex flex-wrap items-center gap-2">
+            <label className="btn-secondary btn-sm cursor-pointer">
+        {file ? file.name : "Upload new version"}
+        <input type="file" className="sr-only" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+      </label>
       {file && (
         <>
-          <input className="input" placeholder="What changed? (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
-          <button className="btn-primary" disabled={busy}>
+          <input className="input h-8 max-w-xs" placeholder="What changed? (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <button className="btn-primary btn-sm" disabled={busy}>
             {busy ? "Uploading…" : `Upload ${formatBytes(file.size)}`}
           </button>
         </>
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="w-full text-[12px] text-red-700">{error}</p>}
     </form>
   );
 }
